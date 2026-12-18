@@ -62,6 +62,18 @@ import pytest
             {"_$home$_": True},
             {"_$home$_$bool": "True"},
         ),
+        # Keys containing newlines (e.g. multiline column headings) must still
+        # have their type suffix stripped and applied.
+        (
+            "newline_in_key_with_typed_value",
+            {"unit$\nprice": 5},
+            {"unit$\nprice$int": "5"},
+        ),
+        ("trailing_newline_in_key", {"price\n": 5}, {"price\n$int": "5"}),
+        ("newline_in_nested_key", {"a\nb": {"c\nd": None}}, {"a\nb.c\nd$none": "None"}),
+        # A string value whose key merely ends in "$int" plus a newline is not
+        # a type suffix and must be left alone.
+        ("type_like_key_with_trailing_newline", {"foo$int\n": "x"}, {"foo$int\n": "x"}),
         ("empty_object", {}, {"$empty": "{}"}),
         (
             "nested_empty_objects",

@@ -71,7 +71,10 @@ def flatten(obj):
     return dict(_object_to_rows(obj))
 
 
-_types_re = re.compile(r".*\$(none|bool|int|float|empty|emptylist)$")
+# Anchored with \Z and used with .search() so that keys containing newlines
+# still have their type suffix recognised ("." does not match "\n", and "$"
+# also matches just before a trailing newline).
+_types_re = re.compile(r"\$(none|bool|int|float|empty|emptylist)\Z")
 _int_key_re = re.compile(r"\[(\d+)\]")
 
 
@@ -85,7 +88,7 @@ def unflatten(data):
             current[bit] = current.get(bit) or {}
             current = current[bit]
         # Now deal with $type suffixes:
-        if _types_re.match(lastkey):
+        if _types_re.search(lastkey):
             # rsplit on "$" once so a key that itself contains "$" (e.g.
             # "foo$bar") round-trips intact: "foo$bar$int" -> ("foo$bar",
             # "int") rather than crashing on a 3-element unpack.
